@@ -1,8 +1,15 @@
 """Data-quality tests for the synthetic sample catalog."""
 
+import pandas as pd
 import pytest
 
-from food_cost.generate_sample import build_catalog
+from food_cost.generate_sample import (
+    MONTH_FACTOR,
+    POPULARITY,
+    SEED,
+    build_catalog,
+    build_sales,
+)
 
 
 @pytest.fixture(scope="module")
@@ -56,3 +63,52 @@ def test_values_are_valid(catalog):
     for table in ["ingredients", "preparations"]:
         waste = catalog[table]["waste_pct"]
         assert ((waste >= 0) & (waste < 1)).all(), f"invalid waste_pct in {table}"
+
+
+# --- Sales ---------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def sales():
+    return build_sales()
+
+
+def daily_totals(sales):
+    """Total pizzas per day, with weekday and month columns."""
+    totals = sales.groupby("date")["qty_sold"].sum().to_frame("pizzas")
+    dates = pd.to_datetime(totals.index)
+    totals["weekday"] = dates.day_of_week
+    totals["month"] = dates.month
+    return totals
+
+
+def test_sales_are_reproducible(sales):
+    pd.testing.assert_frame_equal(sales, build_sales())
+    assert not sales.equals(build_sales(seed=SEED + 1))
+
+
+def test_sales_values_are_valid(sales, catalog):
+    assert set(sales["recipe_id"]) == set(catalog["recipes"]["id"])
+    assert (sales["qty_sold"] >= 0).all()
+    assert pd.api.types.is_integer_dtype(sales["qty_sold"])
+    assert not sales.duplicated(["date", "recipe_id"]).any()
+
+
+def test_popularity_shares_sum_to_one():
+    assert sum(POPULARITY.values()) == pytest.approx(1.0)
+
+
+def test_weekday_volumes_match_the_owner(sales):
+    totals = daily_totals(sales)
+    normal_months = totals[~totals["month"].isin(MONTH_FACTOR)]
+    mean_by_weekday = normal_months.groupby("weekday")["pizzas"].mean()
+    assert 80 <= mean_by_weekday[5] <= 100  # Saturday
+    assert 20 <= mean_by_weekday[1] <= 40  # Tuesday
+
+
+def test_seasonality(sales):
+    mean_by_month = daily_totals(sales).groupby("month")["pizzas"].mean()
+    summer = mean_by_month[[6, 7]].mean()
+    normal = mean_by_month[[1, 2, 3, 4, 5, 9, 10, 11]].mean()
+    quiet = mean_by_month[[8, 12]].mean()
+    assert summer > normal > quiet

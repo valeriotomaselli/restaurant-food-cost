@@ -89,8 +89,9 @@ pizzeria-food-cost/
 
 - [x] **M1 – Setup**: `uv init`, struttura cartelle, `.gitignore`, ruff, pytest,
       primo commit e repo GitHub pubblico
-- [ ] **M2 – Dati di esempio** (catalogo ✅, vendite da fare): `generate_sample.py` con circa 15 pizze e 25
-      ingredienti realistici, e 6 mesi di vendite con stagionalità (weekend, estate)
+- [x] **M2 – Dati di esempio**: `generate_sample.py` con 15 pizze e 27
+      ingredienti realistici, e 12 mesi di vendite (dic 2025 – nov 2026) con
+      stagionalità (weekend; giu-lug +25%; ago e dic −25%)
 - [ ] **M3 – SQL**: schema in DuckDB e vista del costo per ricetta
       (*io verifico i costi di 2-3 pizze calcolati a mano*)
 - [ ] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano

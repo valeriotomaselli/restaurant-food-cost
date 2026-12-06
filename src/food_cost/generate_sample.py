@@ -9,6 +9,8 @@ Conventions:
 - Quantities are in the unit of the ingredient (g, ml) or of the preparation's
   yield (e.g. 1 dough ball = 1 "pz").
 
+Sales are random but reproducible: the same seed always gives the same data.
+
 Run it with::
 
     uv run python -m food_cost.generate_sample
@@ -16,6 +18,7 @@ Run it with::
 
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 SAMPLE_DIR = Path(__file__).resolve().parents[2] / "data" / "sample"
@@ -193,6 +196,69 @@ RECIPE_COMPONENTS = {
 }
 
 
+# --------------------------------------------------------------------------------------
+# Sales
+# --------------------------------------------------------------------------------------
+SALES_START = "2025-12-01"
+SALES_END = "2026-11-30"
+SEED = 42
+
+# Average pizzas sold per day, by weekday (Monday = 0). Open 7 days a week.
+WEEKDAY_MEAN = {0: 30, 1: 30, 2: 35, 3: 45, 4: 75, 5: 90, 6: 70}
+
+# Seasonality: busy summer, quiet August (holidays) and December. Other months = 1.0
+MONTH_FACTOR = {6: 1.25, 7: 1.25, 8: 0.75, 12: 0.75}
+
+# Share of total pizzas sold (sums to 1.0)
+POPULARITY = {
+    "margherita": 0.22,
+    "diavola": 0.10,
+    "capricciosa": 0.08,
+    "bufalina": 0.08,
+    "prosciutto": 0.07,
+    "salsiccia_friarielli": 0.07,
+    "crudo_rucola": 0.06,
+    "funghi": 0.05,
+    "quattro_formaggi": 0.05,
+    "bufala_crudo": 0.05,
+    "calzone": 0.04,
+    "della_casa": 0.04,
+    "marinara": 0.03,
+    "napoli": 0.03,
+    "boscaiola": 0.03,
+}
+
+# How much the daily mix can drift from POPULARITY: higher = more stable
+MIX_STABILITY = 300
+
+
+def expected_daily_pizzas(day: pd.Timestamp) -> float:
+    """Average number of pizzas expected on a given day (weekday x month)."""
+    return WEEKDAY_MEAN[day.weekday()] * MONTH_FACTOR.get(day.month, 1.0)
+
+
+def build_sales(seed: int = SEED) -> pd.DataFrame:
+    """Daily sales per pizza: one row per (date, recipe_id), zeros included.
+
+    Each day:
+    1. total pizzas ~ Poisson(expected_daily_pizzas): realistic random counts;
+    2. the day's mix drifts a little around POPULARITY (Dirichlet);
+    3. the total is split among pizzas according to that mix (multinomial).
+    """
+    rng = np.random.default_rng(seed)
+    recipe_ids = list(POPULARITY)
+    shares = np.array(list(POPULARITY.values()))
+
+    rows = []
+    for day in pd.date_range(SALES_START, SALES_END, freq="D"):
+        total = rng.poisson(expected_daily_pizzas(day))
+        mix = rng.dirichlet(shares * MIX_STABILITY)
+        sold = rng.multinomial(total, mix)
+        for recipe_id, qty in zip(recipe_ids, sold, strict=True):
+            rows.append({"date": day.date(), "recipe_id": recipe_id, "qty_sold": int(qty)})
+    return pd.DataFrame(rows)
+
+
 def build_recipe_items() -> pd.DataFrame:
     """Flatten RECIPE_COMPONENTS into one row per component.
 
@@ -230,11 +296,12 @@ def build_catalog() -> dict[str, pd.DataFrame]:
     }
 
 
-def write_catalog(out_dir: Path = SAMPLE_DIR) -> list[Path]:
-    """Write every catalog table to ``<out_dir>/<table>.csv`` and return the paths."""
+def write_sample(out_dir: Path = SAMPLE_DIR) -> list[Path]:
+    """Write catalog and sales to ``<out_dir>/<table>.csv`` and return the paths."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    tables = {**build_catalog(), "sales": build_sales()}
     paths = []
-    for name, df in build_catalog().items():
+    for name, df in tables.items():
         path = out_dir / f"{name}.csv"
         df.to_csv(path, index=False)
         paths.append(path)
@@ -242,7 +309,7 @@ def write_catalog(out_dir: Path = SAMPLE_DIR) -> list[Path]:
 
 
 def main() -> None:
-    for path in write_catalog():
+    for path in write_sample():
         print(f"wrote {path}")
 
 
