@@ -19,3 +19,4 @@ if a decision changes, a new ADR supersedes the old one.
 | [0011](0011-in-memory-database-rebuilt-from-csv.md) | In-memory DuckDB rebuilt from the CSV files at every start | Accepted |
 | [0012](0012-nested-preparations.md) | Preparations can contain other preparations | Accepted |
 | [0013](0013-settings-table.md) | Business parameters in a one-row `settings` table | Accepted |
+| [0014](0014-menu-engineering-period-and-rules.md) | Menu engineering: analysis period in `settings`, every menu item counts | Accepted |
