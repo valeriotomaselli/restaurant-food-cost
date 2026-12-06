@@ -1,5 +1,7 @@
 # Dependabot opens pull requests when new versions are released (ADR 0009).
 # Updates are grouped and monthly to keep the number of PRs to review small.
+# Cooldown: a new version is proposed only 7 days after its release, so a compromised
+# release is usually found and withdrawn before it reaches us (security updates skip it).
 # Security fixes outside this schedule need "Dependabot alerts" and "Dependabot security
 # updates" enabled in the repository settings (Settings > Advanced Security).
 version: 2
@@ -9,6 +11,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]
@@ -20,6 +24,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     groups:
       python-dependencies:
         patterns: ["*"]
