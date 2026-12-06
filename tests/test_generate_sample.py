@@ -102,7 +102,7 @@ def test_weekday_volumes_match_the_owner(sales):
     totals = daily_totals(sales)
     normal_months = totals[~totals["month"].isin(MONTH_FACTOR)]
     mean_by_weekday = normal_months.groupby("weekday")["pizzas"].mean()
-    assert 80 <= mean_by_weekday[5] <= 100  # Saturday
+    assert 80 <= mean_by_weekday[6] <= 100  # Saturday
     assert 20 <= mean_by_weekday[1] <= 40  # Tuesday
 
 
