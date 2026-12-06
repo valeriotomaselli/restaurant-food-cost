@@ -109,7 +109,9 @@ def test_higher_popularity_factor_makes_funghi_a_dog(con):
 # --- A new pizza with no sales -----------------------------------------------------------
 
 
-def test_new_pizza_without_sales_is_not_classified(tmp_path):
+@pytest.fixture
+def con_with_new_pizza(tmp_path):
+    """Sample data + "nuova", a pizza just added to the menu with no sales yet."""
     tables = build_catalog()
     tables["recipes"] = add_rows(
         tables["recipes"],
@@ -119,16 +121,31 @@ def test_new_pizza_without_sales_is_not_classified(tmp_path):
         tables["recipe_items"], [{"recipe_id": "nuova", "preparation_id": "impasto", "qty": 1}]
     )
     sales = pd.read_csv(SAMPLE_DIR / "sales.csv")
-    con = connect(write_dataset(tmp_path, tables, sales))
+    return connect(write_dataset(tmp_path, tables, sales))
 
-    new = con.execute(
+
+@pytest.mark.parametrize(
+    ("start", "end"),
+    [
+        (None, None),  # whole year
+        ("2026-07-01", "2026-07-31"),  # a chosen period, as the dashboard will do
+    ],
+)
+def test_new_pizza_without_sales_is_visible_but_not_classified(con_with_new_pizza, start, end):
+    # With a period set, a filter on sales in WHERE instead of ON would silently turn the
+    # LEFT JOIN into an inner join and make the new pizza disappear from the view.
+    set_period(con_with_new_pizza, start, end)
+    new = con_with_new_pizza.execute(
         "SELECT qty_sold, menu_class, recommended_action "
         "FROM menu_engineering WHERE recipe_id = 'nuova'"
-    ).fetchall()[0]
-    assert new == (0, None, "No sales in the period: too early to classify")
+    ).fetchall()
+    assert new == [(0, None, "No sales in the period: too early to classify")]
 
-    # It does not lower the threshold: still 15 pizzas sold, (1 / 15) x 0.70
-    threshold = con.execute("SELECT DISTINCT popularity_threshold FROM menu_engineering").fetchall()
+
+def test_new_pizza_does_not_lower_the_threshold(con_with_new_pizza):
+    # Still 15 pizzas sold: (1 / 15) x 0.70, so the other classes do not change
+    threshold = con_with_new_pizza.execute(
+        "SELECT DISTINCT popularity_threshold FROM menu_engineering"
+    ).fetchall()
     assert threshold == [(pytest.approx(0.70 / 15),)]
-    # ...so the other classes do not change
-    assert classes(con)["funghi"] == "Plowhorse"
+    assert classes(con_with_new_pizza)["funghi"] == "Plowhorse"
