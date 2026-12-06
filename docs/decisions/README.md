@@ -18,3 +18,4 @@ if a decision changes, a new ADR supersedes the old one.
 | [0010](0010-cost-logic-in-sql-views.md) | Cost logic in SQL views; Python only wires it together | Accepted |
 | [0011](0011-in-memory-database-rebuilt-from-csv.md) | In-memory DuckDB rebuilt from the CSV files at every start | Accepted |
 | [0012](0012-nested-preparations.md) | Preparations can contain other preparations | Accepted |
+| [0013](0013-settings-table.md) | Business parameters in a one-row `settings` table | Accepted |
