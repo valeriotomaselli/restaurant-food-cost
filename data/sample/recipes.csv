@@ -1,0 +1,16 @@
+id,name,category,menu_price
+marinara,Marinara,classic,6.5
+margherita,Margherita,classic,8.5
+funghi,Funghi,classic,9.0
+napoli,Napoli,classic,9.0
+diavola,Diavola,classic,9.5
+prosciutto,Prosciutto,classic,9.5
+calzone,Calzone ripieno,classic,10.0
+bufalina,Bufalina,classic,11.0
+capricciosa,Capricciosa,classic,11.0
+quattro_formaggi,Quattro formaggi,white,11.0
+salsiccia_friarielli,Salsiccia e friarielli,white,11.5
+boscaiola,Boscaiola,white,12.0
+crudo_rucola,"Crudo, rucola e grana",special,13.0
+bufala_crudo,Bufala e crudo,special,14.5
+della_casa,Della casa,special,15.0

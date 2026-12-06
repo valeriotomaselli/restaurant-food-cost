@@ -63,7 +63,8 @@ pizzeria-food-cost/
 - **ingredients**: `id, name, unit (g|ml|pz), supplier, pack_price, pack_size, waste_pct`
   → costo unitario = `pack_price / pack_size / (1 - waste_pct)`
 - **preparations**: semilavorati con resa, ad esempio impasto (panetti) e salsa.
-  `id, name, yield_qty, yield_unit`
+  `id, name, yield_qty, yield_unit, waste_pct` (es. panetti avanzati a fine serata)
+  → costo unitario = `costo ingredienti / yield_qty / (1 - waste_pct)`
 - **preparation_items**: `preparation_id, ingredient_id, qty`
 - **recipes**: le pizze. `id, name, category, menu_price` (IVA inclusa)
 - **recipe_items**: `recipe_id, ingredient_id | preparation_id, qty`
@@ -73,8 +74,9 @@ pizzeria-food-cost/
 
 - I prezzi del menu in Italia **includono l'IVA** (10% per la ristorazione):
   prezzo netto = `menu_price / 1.10`. Food cost % e margini si calcolano sul **netto**.
-- Food cost % = costo ingredienti / prezzo netto. Riferimento indicativo per una
-  pizzeria: circa 20-30%. Rendi la soglia configurabile.
+- Food cost % = costo ingredienti / prezzo netto. Soglia di allarme di default:
+  **25%** (configurabile). Nei dati di esempio la pizza sta circa al 6-26%, media ~18%.
+- I prezzi d'acquisto (`pack_price`) sono **IVA esclusa** (l'IVA sugli acquisti si detrae).
 - Margine di contribuzione (CM) = prezzo netto − costo ingredienti.
 - Menu engineering (Kasavana & Smith):
   - popolarità alta se la quota sulle vendite totali ≥ `(1 / numero_pizze) × 0.70`
@@ -87,10 +89,10 @@ pizzeria-food-cost/
 
 - [x] **M1 – Setup**: `uv init`, struttura cartelle, `.gitignore`, ruff, pytest,
       primo commit e repo GitHub pubblico
-- [ ] **M2 – Dati di esempio**: `generate_sample.py` con circa 15 pizze e 25
+- [ ] **M2 – Dati di esempio** (catalogo ✅, vendite da fare): `generate_sample.py` con circa 15 pizze e 25
       ingredienti realistici, e 6 mesi di vendite con stagionalità (weekend, estate)
 - [ ] **M3 – SQL**: schema in DuckDB e vista del costo per ricetta
-      (*la query del costo la scrivo io, poi la correggi*)
+      (*io verifico i costi di 2-3 pizze calcolati a mano*)
 - [ ] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano
 - [ ] **M5 – Menu engineering**: classificazione e test
 - [ ] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
