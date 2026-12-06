@@ -24,6 +24,13 @@ Uno strumento che, partendo da ricette, prezzi d'acquisto e vendite:
 Pubblico del README: titolari di pizzerie e ristoranti, recruiter e potenziali clienti.
 Il README deve essere comprensibile anche a chi non è tecnico.
 
+## Nomi
+
+- Repo GitHub e nome di distribuzione: **`restaurant-food-cost`**
+  (https://github.com/valeriotomaselli/restaurant-food-cost)
+- Nome di import Python: **`food_cost`** (`[tool.uv.build-backend] module-name`)
+- Cartella locale: `progetti/pizzeria-food-cost`
+
 ## Stack
 
 Python 3.12 (uv) · DuckDB (SQL) · pandas · Streamlit · Plotly · pytest · ruff
@@ -78,7 +85,7 @@ pizzeria-food-cost/
 
 ## Milestone (una o più sessioni ciascuna; spunta quando completata)
 
-- [ ] **M1 – Setup**: `uv init`, struttura cartelle, `.gitignore`, ruff, pytest,
+- [x] **M1 – Setup**: `uv init`, struttura cartelle, `.gitignore`, ruff, pytest,
       primo commit e repo GitHub pubblico
 - [ ] **M2 – Dati di esempio**: `generate_sample.py` con circa 15 pizze e 25
       ingredienti realistici, e 6 mesi di vendite con stagionalità (weekend, estate)
