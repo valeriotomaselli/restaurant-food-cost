@@ -1,0 +1,59 @@
+-- Tables and validity rules (ADR 0010).
+-- Wrong data is rejected at load time instead of producing wrong costs silently.
+--
+-- Conventions (ADR 0005): pack_price is VAT-excluded, menu_price is VAT-included.
+-- waste_pct must be < 1 because unit costs divide by (1 - waste_pct).
+
+CREATE TABLE ingredients (
+    id          VARCHAR PRIMARY KEY,
+    name        VARCHAR NOT NULL,
+    unit        VARCHAR NOT NULL CHECK (unit IN ('g', 'ml', 'pz')),
+    supplier    VARCHAR,
+    pack_price  DOUBLE  NOT NULL CHECK (pack_price > 0),
+    pack_size   DOUBLE  NOT NULL CHECK (pack_size > 0),
+    waste_pct   DOUBLE  NOT NULL CHECK (waste_pct >= 0 AND waste_pct < 1)
+);
+
+-- In-house semi-finished products (dough balls, sauce) with their yield.
+CREATE TABLE preparations (
+    id          VARCHAR PRIMARY KEY,
+    name        VARCHAR NOT NULL,
+    yield_qty   DOUBLE  NOT NULL CHECK (yield_qty > 0),
+    yield_unit  VARCHAR NOT NULL CHECK (yield_unit IN ('g', 'ml', 'pz')),
+    waste_pct   DOUBLE  NOT NULL CHECK (waste_pct >= 0 AND waste_pct < 1)
+);
+
+-- A preparation is made of ingredients and/or other preparations (ADR 0012).
+-- Exactly one of ingredient_id / sub_preparation_id is filled in each row.
+-- Cycles and nesting deeper than 5 levels are checked after loading (db.py).
+CREATE TABLE preparation_items (
+    preparation_id      VARCHAR NOT NULL REFERENCES preparations (id),
+    ingredient_id       VARCHAR REFERENCES ingredients (id),
+    sub_preparation_id  VARCHAR REFERENCES preparations (id),
+    qty                 DOUBLE  NOT NULL CHECK (qty > 0),
+    CHECK ((ingredient_id IS NULL) <> (sub_preparation_id IS NULL))
+);
+
+-- The pizzas on the menu.
+CREATE TABLE recipes (
+    id          VARCHAR PRIMARY KEY,
+    name        VARCHAR NOT NULL,
+    category    VARCHAR,
+    menu_price  DOUBLE  NOT NULL CHECK (menu_price > 0)
+);
+
+-- Exactly one of ingredient_id / preparation_id is filled in each row (ADR 0002).
+CREATE TABLE recipe_items (
+    recipe_id       VARCHAR NOT NULL REFERENCES recipes (id),
+    ingredient_id   VARCHAR REFERENCES ingredients (id),
+    preparation_id  VARCHAR REFERENCES preparations (id),
+    qty             DOUBLE  NOT NULL CHECK (qty > 0),
+    CHECK ((ingredient_id IS NULL) <> (preparation_id IS NULL))
+);
+
+CREATE TABLE sales (
+    date       DATE    NOT NULL,
+    recipe_id  VARCHAR NOT NULL REFERENCES recipes (id),
+    qty_sold   INTEGER NOT NULL CHECK (qty_sold >= 0),
+    PRIMARY KEY (date, recipe_id)
+);
