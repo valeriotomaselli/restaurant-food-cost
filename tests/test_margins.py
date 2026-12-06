@@ -95,7 +95,7 @@ def test_no_suggested_price_below_the_threshold(con):
         "UPDATE settings SET food_cost_threshold = 1.5",
         "UPDATE settings SET vat_rate = -0.1",
         "UPDATE settings SET price_rounding = 0",
-        "INSERT INTO settings VALUES (2, 0.10, 0.25, 0.25, 0.50)",
+        "INSERT INTO settings SELECT 2, * EXCLUDE (id) FROM settings",  # a second row
     ],
 )
 def test_invalid_settings_are_rejected(con, bad_update):

@@ -5,10 +5,10 @@ with them within half a cent, not the other way round.
 """
 
 from itertools import pairwise
-from pathlib import Path
 
 import pandas as pd
 import pytest
+from helpers import add_rows, write_dataset
 
 from food_cost.db import InvalidDataError, connect
 from food_cost.generate_sample import build_catalog
@@ -32,18 +32,6 @@ def preparation_cost(con, preparation_id: str) -> float:
         "SELECT unit_cost FROM preparation_unit_cost WHERE preparation_id = ?",
         [preparation_id],
     ).fetchall()[0][0]
-
-
-def write_dataset(folder: Path, tables: dict[str, pd.DataFrame]) -> Path:
-    """Write a small dataset (catalog + one day of sales) as CSV files in ``folder``."""
-    sales = pd.DataFrame([{"date": "2026-01-01", "recipe_id": "margherita", "qty_sold": 1}])
-    for name, df in {**tables, "sales": sales}.items():
-        df.to_csv(folder / f"{name}.csv", index=False)
-    return folder
-
-
-def add_rows(df: pd.DataFrame, rows: list[dict]) -> pd.DataFrame:
-    return pd.concat([df, pd.DataFrame(rows)], ignore_index=True)
 
 
 # --- Loading the sample data -----------------------------------------------------------

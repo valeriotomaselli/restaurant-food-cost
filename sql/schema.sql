@@ -61,10 +61,16 @@ CREATE TABLE settings (
     -- Food cost % the suggested menu price brings a flagged pizza back to
     food_cost_target     DOUBLE NOT NULL CHECK (food_cost_target > 0 AND food_cost_target < 1),
     -- Suggested menu prices are rounded UP to a multiple of this amount (€)
-    price_rounding       DOUBLE NOT NULL CHECK (price_rounding > 0)
+    price_rounding       DOUBLE NOT NULL CHECK (price_rounding > 0),
+    -- Menu engineering (ADR 0014): popular if share >= (1 / pizzas on menu) x factor
+    popularity_factor    DOUBLE NOT NULL CHECK (popularity_factor > 0 AND popularity_factor <= 1),
+    -- Analysis period for sales, inclusive; NULL = no limit on that side
+    period_start         DATE,
+    period_end           DATE,
+    CHECK (period_start IS NULL OR period_end IS NULL OR period_start <= period_end)
 );
 
-INSERT INTO settings VALUES (1, 0.10, 0.25, 0.25, 0.50);
+INSERT INTO settings VALUES (1, 0.10, 0.25, 0.25, 0.50, 0.70, NULL, NULL);
 
 CREATE TABLE sales (
     date       DATE    NOT NULL,
