@@ -30,7 +30,8 @@ def test_foreign_keys_point_to_existing_rows(catalog):
 
     prep_items = catalog["preparation_items"]
     assert set(prep_items["preparation_id"]) <= preparation_ids
-    assert set(prep_items["ingredient_id"]) <= ingredient_ids
+    assert set(prep_items["ingredient_id"].dropna()) <= ingredient_ids
+    assert set(prep_items["sub_preparation_id"].dropna()) <= preparation_ids
 
     recipe_items = catalog["recipe_items"]
     assert set(recipe_items["recipe_id"]) <= recipe_ids
@@ -44,6 +45,11 @@ def test_each_recipe_item_has_exactly_one_component(catalog):
     has_preparation = items["preparation_id"].notna()
     # "!=" between two booleans is an XOR: True only when exactly one is True
     assert (has_ingredient != has_preparation).all()
+
+
+def test_each_preparation_item_has_exactly_one_component(catalog):
+    items = catalog["preparation_items"]
+    assert (items["ingredient_id"].notna() != items["sub_preparation_id"].notna()).all()
 
 
 def test_every_recipe_has_components(catalog):

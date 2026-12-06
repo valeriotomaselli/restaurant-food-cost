@@ -68,16 +68,18 @@ PREPARATIONS = [
     ("salsa", "Salsa di pomodoro", 2_500, "g", 0.05),
 ]
 
-# (preparation_id, ingredient_id, qty)
+# (preparation_id, kind, component_id, qty): kind is "ing" (ingredient) or "prep"
+# (another preparation, e.g. a spicy sauce made from the tomato sauce). The sample
+# data has no nested preparations yet, but the schema supports them (ADR 0012).
 PREPARATION_ITEMS = [
-    ("impasto", "farina_00", 10_000),
-    ("impasto", "acqua", 6_500),
-    ("impasto", "sale", 300),
-    ("impasto", "lievito", 20),
-    ("salsa", "pelati", 2_500),
-    ("salsa", "sale", 15),
-    ("salsa", "olio_evo", 20),
-    ("salsa", "basilico", 5),
+    ("impasto", "ing", "farina_00", 10_000),
+    ("impasto", "ing", "acqua", 6_500),
+    ("impasto", "ing", "sale", 300),
+    ("impasto", "ing", "lievito", 20),
+    ("salsa", "ing", "pelati", 2_500),
+    ("salsa", "ing", "sale", 15),
+    ("salsa", "ing", "olio_evo", 20),
+    ("salsa", "ing", "basilico", 5),
 ]
 
 # --------------------------------------------------------------------------------------
@@ -259,6 +261,25 @@ def build_sales(seed: int = SEED) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+def build_preparation_items() -> pd.DataFrame:
+    """One row per preparation component.
+
+    Exactly one of ``ingredient_id`` / ``sub_preparation_id`` is filled in each row.
+    """
+    rows = [
+        {
+            "preparation_id": preparation_id,
+            "ingredient_id": component_id if kind == "ing" else None,
+            "sub_preparation_id": component_id if kind == "prep" else None,
+            "qty": qty,
+        }
+        for preparation_id, kind, component_id, qty in PREPARATION_ITEMS
+    ]
+    return pd.DataFrame(
+        rows, columns=["preparation_id", "ingredient_id", "sub_preparation_id", "qty"]
+    )
+
+
 def build_recipe_items() -> pd.DataFrame:
     """Flatten RECIPE_COMPONENTS into one row per component.
 
@@ -288,9 +309,7 @@ def build_catalog() -> dict[str, pd.DataFrame]:
         "preparations": pd.DataFrame(
             PREPARATIONS, columns=["id", "name", "yield_qty", "yield_unit", "waste_pct"]
         ),
-        "preparation_items": pd.DataFrame(
-            PREPARATION_ITEMS, columns=["preparation_id", "ingredient_id", "qty"]
-        ),
+        "preparation_items": build_preparation_items(),
         "recipes": pd.DataFrame(RECIPES, columns=["id", "name", "category", "menu_price"]),
         "recipe_items": build_recipe_items(),
     }
