@@ -10,7 +10,7 @@ APP_DIR = Path(__file__).resolve().parents[1] / "app"
 APP = APP_DIR / "streamlit_app.py"
 
 sys.path.insert(0, str(APP_DIR))  # so that "import texts" works here too
-from texts import ACTIONS_IT, TEXTS, eur, pct  # noqa: E402
+from texts import ACTIONS_IT, TEXTS, eur, pct, signed_eur  # noqa: E402
 
 
 def overview_metrics(app: AppTest) -> dict[str, str]:
@@ -63,3 +63,16 @@ def test_number_formats():
     assert eur(1234.5, "en") == "€1,234.50"
     assert pct(0.1832, "it") == "18,3%"
     assert pct(0.1832, "en") == "18.3%"
+
+
+def test_money_changes_start_with_their_sign():
+    # st.metric reads up/down from the first character: "€-1,490" looked like an increase
+    assert signed_eur(-1490, "en", 0) == "-€1,490"
+    assert signed_eur(1490, "en", 0) == "+€1,490"
+    assert signed_eur(-1490, "it", 0) == "-1.490 €"
+
+
+def test_simulator_shows_a_lower_margin_as_a_decrease():
+    app = run_app("en")  # English: the euro sign comes first
+    deltas = {m.label: m.delta for m in app.tabs[3].metric}
+    assert deltas["Total contribution margin"].startswith("-")

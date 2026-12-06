@@ -15,7 +15,7 @@ import duckdb
 import pandas as pd
 import plotly.express as px
 import streamlit as st
-from texts import action, class_label, eur, integer, pct, t
+from texts import action, class_label, eur, integer, pct, signed_eur, t
 
 try:
     import food_cost  # noqa: F401  (installed by `uv sync`)
@@ -276,7 +276,7 @@ with tab_simulator:
         col2.metric(
             t(lang, "kpi_contribution"),
             eur(after["total_contribution"], lang, decimals=0),
-            delta=eur(after["total_contribution"] - before["total_contribution"], lang, 0),
+            delta=signed_eur(after["total_contribution"] - before["total_contribution"], lang, 0),
         )
         col3.metric(
             t(lang, "kpi_alerts"),
