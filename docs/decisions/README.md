@@ -14,3 +14,4 @@ if a decision changes, a new ADR supersedes the old one.
 | [0006](0006-food-cost-alert-threshold.md) | Default food cost alert threshold: 25% | Accepted |
 | [0007](0007-twelve-months-of-synthetic-sales.md) | Twelve months of reproducible synthetic sales | Accepted |
 | [0008](0008-protected-main-branch.md) | Protected `main`: changes only via PR with green CI | Accepted |
+| [0009](0009-pin-actions-by-sha-with-dependabot.md) | Pin third-party actions by commit SHA, updated by Dependabot | Accepted |
