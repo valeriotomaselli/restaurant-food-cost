@@ -13,3 +13,4 @@ if a decision changes, a new ADR supersedes the old one.
 | [0005](0005-vat-conventions.md) | Purchase prices VAT-excluded, menu prices VAT-included | Accepted |
 | [0006](0006-food-cost-alert-threshold.md) | Default food cost alert threshold: 25% | Accepted |
 | [0007](0007-twelve-months-of-synthetic-sales.md) | Twelve months of reproducible synthetic sales | Accepted |
+| [0008](0008-protected-main-branch.md) | Protected `main`: changes only via PR with green CI | Accepted |
