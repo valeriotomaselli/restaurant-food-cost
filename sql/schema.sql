@@ -51,6 +51,21 @@ CREATE TABLE recipe_items (
     CHECK ((ingredient_id IS NULL) <> (preparation_id IS NULL))
 );
 
+-- Business parameters (ADR 0013): exactly one row, changed with UPDATE settings SET ...
+CREATE TABLE settings (
+    id                   INTEGER PRIMARY KEY CHECK (id = 1),
+    -- VAT included in menu prices (10% for restaurants in Italy, ADR 0005)
+    vat_rate             DOUBLE NOT NULL CHECK (vat_rate >= 0 AND vat_rate < 1),
+    -- Food cost % above which a pizza is flagged (ADR 0006)
+    food_cost_threshold  DOUBLE NOT NULL CHECK (food_cost_threshold > 0 AND food_cost_threshold < 1),
+    -- Food cost % the suggested menu price brings a flagged pizza back to
+    food_cost_target     DOUBLE NOT NULL CHECK (food_cost_target > 0 AND food_cost_target < 1),
+    -- Suggested menu prices are rounded UP to a multiple of this amount (€)
+    price_rounding       DOUBLE NOT NULL CHECK (price_rounding > 0)
+);
+
+INSERT INTO settings VALUES (1, 0.10, 0.25, 0.25, 0.50);
+
 CREATE TABLE sales (
     date       DATE    NOT NULL,
     recipe_id  VARCHAR NOT NULL REFERENCES recipes (id),

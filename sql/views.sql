@@ -113,3 +113,48 @@ FROM recipes AS r
 JOIN recipe_cost_lines AS l
     ON l.recipe_id = r.id
 GROUP BY r.id, r.name, r.category, r.menu_price;
+
+
+-- Profitability of each pizza (M4), using the parameters in `settings` (ADR 0013).
+--   net_price            = menu_price / (1 + VAT)       (menu prices include VAT)
+--   food_cost_pct        = ingredient_cost / net_price  (a fraction: 0.137 = 13.7%)
+--   contribution_margin  = net_price - ingredient_cost  (what is left to pay rent,
+--                                                       staff, bills and then profit)
+--   suggested_menu_price = only for pizzas above the threshold: the menu price (VAT
+--                          included) that brings food cost back to the target, rounded
+--                          UP to a multiple of price_rounding
+CREATE VIEW recipe_margins AS
+WITH m AS (
+    SELECT
+        c.recipe_id,
+        c.name,
+        c.category,
+        c.menu_price,
+        c.menu_price / (1 + s.vat_rate) AS net_price,
+        c.ingredient_cost,
+        s.vat_rate,
+        s.food_cost_threshold,
+        s.food_cost_target,
+        s.price_rounding
+    FROM recipe_cost AS c
+    CROSS JOIN settings AS s
+)
+SELECT
+    recipe_id,
+    name,
+    category,
+    menu_price,
+    net_price,
+    ingredient_cost,
+    ingredient_cost / net_price AS food_cost_pct,
+    net_price - ingredient_cost AS contribution_margin,
+    ingredient_cost / net_price > food_cost_threshold AS above_threshold,
+    CASE
+        WHEN ingredient_cost / net_price > food_cost_threshold THEN
+            -- round(..., 6) first, so that floating-point noise (29.0000000001)
+            -- does not push an exact multiple up to the next one
+            ceil(round(
+                ingredient_cost / food_cost_target * (1 + vat_rate) / price_rounding, 6
+            )) * price_rounding
+    END AS suggested_menu_price
+FROM m;

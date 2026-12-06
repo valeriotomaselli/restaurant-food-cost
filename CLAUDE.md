@@ -71,6 +71,8 @@ pizzeria-food-cost/
 - **recipes**: le pizze. `id, name, category, menu_price` (IVA inclusa)
 - **recipe_items**: `recipe_id, ingredient_id | preparation_id, qty`
 - **sales**: `date, recipe_id, qty_sold`
+- **settings**: una riga con `vat_rate, food_cost_threshold, food_cost_target,
+  price_rounding` (default 10%, 25%, 25%, 0,50 €: ADR 0013)
 
 ## Regole di dominio (importanti, verificale nei test)
 
@@ -96,7 +98,8 @@ pizzeria-food-cost/
       stagionalità (weekend; giu-lug +25%; ago e dic −25%)
 - [x] **M3 – SQL**: schema in DuckDB e vista del costo per ricetta
       (*io verifico i costi di 2-3 pizze calcolati a mano*); preparazioni annidate
-- [ ] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano
+- [x] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano;
+      avviso sopra soglia e prezzo di menu suggerito
 - [ ] **M5 – Menu engineering**: classificazione e test
 - [ ] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
       simulatore what-if sui prezzi degli ingredienti
