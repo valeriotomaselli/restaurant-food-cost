@@ -8,14 +8,24 @@ This file is only the user interface: every number comes from ``food_cost.dashbo
 which reads the SQL views. Each visitor gets their own in-memory database (ADR 0016).
 """
 
+import sys
+from pathlib import Path
+
 import duckdb
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 from texts import action, class_label, eur, integer, pct, t
 
-from food_cost import dashboard
-from food_cost.db import connect
+try:
+    import food_cost  # noqa: F401  (installed by `uv sync`)
+except ModuleNotFoundError:
+    # Safety net for hosts that install only the dependencies, not this project
+    # (e.g. Streamlit Community Cloud): import the package straight from src/.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from food_cost import dashboard  # noqa: E402
+from food_cost.db import connect  # noqa: E402
 
 CLASS_COLORS = {
     "Star": "#E3A008",
@@ -91,7 +101,9 @@ money = "%.2f €" if lang == "it" else "€%.2f"
 with tab_overview:
     if kpis["pizzas_sold"] == 0:
         st.info(t(lang, "no_sales"))
-    col1, col2, col3, col4 = st.columns(4)
+    # Two rows of two: four columns cut the numbers on narrow screens
+    col1, col2 = st.columns(2)
+    col3, col4 = st.columns(2)
     col1.metric(t(lang, "kpi_sold"), integer(kpis["pizzas_sold"], lang))
     col2.metric(
         t(lang, "kpi_food_cost"),
