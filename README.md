@@ -1,5 +1,7 @@
 # Restaurant Food Cost
 
+[![CI](https://github.com/valeriotomaselli/restaurant-food-cost/actions/workflows/ci.yml/badge.svg)](https://github.com/valeriotomaselli/restaurant-food-cost/actions/workflows/ci.yml)
+
 > 🚧 **Work in progress**
 
 **The problem.** Many pizzerias and restaurants don't know what each dish really costs.
