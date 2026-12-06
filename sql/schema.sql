@@ -78,3 +78,17 @@ CREATE TABLE sales (
     qty_sold   INTEGER NOT NULL CHECK (qty_sold >= 0),
     PRIMARY KEY (date, recipe_id)
 );
+
+
+-- What-if simulator (ADR 0015). Always empty outside a simulation: the dashboard fills
+-- them inside a transaction and rolls it back.
+CREATE TABLE ingredient_price_changes (
+    ingredient_id  VARCHAR PRIMARY KEY REFERENCES ingredients (id),
+    -- +0.15 = +15%; a price cannot drop by 100% or more
+    pct_change     DOUBLE NOT NULL CHECK (pct_change > -1)
+);
+
+CREATE TABLE menu_price_changes (
+    recipe_id       VARCHAR PRIMARY KEY REFERENCES recipes (id),
+    new_menu_price  DOUBLE NOT NULL CHECK (new_menu_price > 0)
+);
