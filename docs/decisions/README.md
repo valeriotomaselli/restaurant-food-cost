@@ -20,3 +20,5 @@ if a decision changes, a new ADR supersedes the old one.
 | [0012](0012-nested-preparations.md) | Preparations can contain other preparations | Accepted |
 | [0013](0013-settings-table.md) | Business parameters in a one-row `settings` table | Accepted |
 | [0014](0014-menu-engineering-period-and-rules.md) | Menu engineering: analysis period in `settings`, only pizzas sold are classified | Accepted |
+| [0015](0015-what-if-simulator-tables.md) | What-if simulator: change tables inside a rolled-back transaction | Accepted |
+| [0016](0016-one-database-per-visitor.md) | One in-memory database per visitor, locked after loading | Accepted |

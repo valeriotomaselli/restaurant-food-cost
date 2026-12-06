@@ -74,6 +74,8 @@ pizzeria-food-cost/
 - **settings**: una riga con `vat_rate, food_cost_threshold, food_cost_target,
   price_rounding, popularity_factor, period_start, period_end`
   (default 10%, 25%, 25%, 0,50 €, 0,70, tutto il periodo: ADR 0013-0014)
+- **ingredient_price_changes**, **menu_price_changes**: simulatore what-if, sempre
+  vuote fuori da una simulazione (transazione annullata: ADR 0015)
 
 ## Regole di dominio (importanti, verificale nei test)
 
@@ -104,8 +106,9 @@ pizzeria-food-cost/
       avviso sopra soglia e prezzo di menu suggerito
 - [x] **M5 – Menu engineering**: classificazione e test; periodo scelto, azione
       consigliata per classe
-- [ ] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
-      simulatore what-if sui prezzi degli ingredienti
+- [x] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
+      simulatore what-if sui prezzi degli ingredienti e del menu; IT/EN; un database
+      per visitatore, bloccato dopo il caricamento (ADR 0016)
 - [ ] **M7 – Pubblicazione**: README con screenshot e GIF, deploy su Streamlit
       Community Cloud, post su LinkedIn con il caso studio
 - [ ] **M8 (extra)**: import da Excel/CSV dell'utente, così un locale vero può usarlo

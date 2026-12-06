@@ -4,13 +4,17 @@
 -- Values are kept at full precision; round only when displaying them.
 
 -- € per unit (g, ml, pz) of each ingredient, waste included.
+-- A simulated price change (ADR 0015) is applied when there is one.
 CREATE VIEW ingredient_unit_cost AS
 SELECT
-    id AS ingredient_id,
-    name,
-    unit,
-    pack_price / pack_size / (1 - waste_pct) AS unit_cost
-FROM ingredients;
+    i.id AS ingredient_id,
+    i.name,
+    i.unit,
+    i.pack_price * (1 + COALESCE(c.pct_change, 0)) / i.pack_size / (1 - i.waste_pct)
+        AS unit_cost
+FROM ingredients AS i
+LEFT JOIN ingredient_price_changes AS c
+    ON c.ingredient_id = i.id;
 
 
 -- Every preparation expanded into the preparations it contains, at any depth (ADR 0012).
@@ -102,17 +106,20 @@ LEFT JOIN preparation_unit_cost AS puc
 
 
 -- Ingredient cost of each pizza (food cost in €), next to its menu price (VAT-included).
+-- A simulated menu price (ADR 0015) replaces the real one when there is one.
 CREATE VIEW recipe_cost AS
 SELECT
     r.id AS recipe_id,
     r.name,
     r.category,
-    r.menu_price,
+    COALESCE(p.new_menu_price, r.menu_price) AS menu_price,
     SUM(l.line_cost) AS ingredient_cost
 FROM recipes AS r
 JOIN recipe_cost_lines AS l
     ON l.recipe_id = r.id
-GROUP BY r.id, r.name, r.category, r.menu_price;
+LEFT JOIN menu_price_changes AS p
+    ON p.recipe_id = r.id
+GROUP BY r.id, r.name, r.category, COALESCE(p.new_menu_price, r.menu_price);
 
 
 -- Profitability of each pizza (M4), using the parameters in `settings` (ADR 0013).

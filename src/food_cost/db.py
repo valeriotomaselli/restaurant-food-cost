@@ -5,7 +5,8 @@ This module contains no cost formulas: they live in ``sql/views.sql``. It only
 1. creates the tables (``sql/schema.sql``),
 2. loads the CSV files, in an order that respects the foreign keys,
 3. creates the views (``sql/views.sql``),
-4. checks the rules a single table constraint cannot express (cycles, empty recipes).
+4. checks the rules a single table constraint cannot express (cycles, empty recipes),
+5. locks the connection: from then on no query can read files or URLs (ADR 0016).
 
 Usage::
 
@@ -44,18 +45,30 @@ def connect(data_dir: Path = SAMPLE_DIR) -> duckdb.DuckDBPyConnection:
     Raises ``InvalidDataError`` if a CSV file is missing or breaks a rule.
     """
     data_dir = Path(data_dir)
-    con = duckdb.connect()  # no path = in memory: rebuilt from the CSV files every time
+    # No path = in memory: rebuilt from the CSV files every time (ADR 0011).
+    # Extensions are never downloaded or loaded behind our back.
+    con = duckdb.connect(
+        config={"autoinstall_known_extensions": False, "autoload_known_extensions": False}
+    )
     con.execute((SQL_DIR / "schema.sql").read_text(encoding="utf-8"))
     for table in TABLES:
         _load_csv(con, table, data_dir / f"{table}.csv")
     con.execute((SQL_DIR / "views.sql").read_text(encoding="utf-8"))
     _check_consistency(con)
+    _lock(con)
     return con
+
+
+def _lock(con: duckdb.DuckDBPyConnection) -> None:
+    """Defence in depth (ADR 0016): after loading, queries can only use loaded tables."""
+    con.execute("SET enable_external_access = false")  # no files, no URLs
+    con.execute("SET lock_configuration = true")  # and no query can switch it back on
 
 
 def _load_csv(con: duckdb.DuckDBPyConnection, table: str, path: Path) -> None:
     if not path.is_file():
-        raise InvalidDataError(f"missing file: {path}")
+        # Only the file name: a full path would reveal the server's folders online
+        raise InvalidDataError(f"missing file: {path.name}")
     # Columns are matched by name ("BY NAME"), so their order in the CSV does not matter.
     # The path is passed as a parameter, never pasted into the SQL text.
     try:
