@@ -43,6 +43,7 @@ pizzeria-food-cost/
 ├── README.md
 ├── pyproject.toml
 ├── .gitignore              ← include data/raw/, .env, *.duckdb
+├── docs/decisions/         ← ADR (decisioni di architettura)
 ├── data/
 │   ├── raw/                ← dati REALI, MAI su git
 │   └── sample/             ← dati sintetici/anonimizzati (CSV), su git

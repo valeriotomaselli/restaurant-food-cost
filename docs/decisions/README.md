@@ -1,0 +1,15 @@
+# Architecture Decision Records
+
+Short records of the important decisions taken in this project: context, decision,
+alternatives considered and consequences. One file per decision, never rewritten:
+if a decision changes, a new ADR supersedes the old one.
+
+| ADR | Decision | Status |
+|-----|----------|--------|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-recipe-items-ingredient-or-preparation.md) | `recipe_items` references an ingredient *or* a preparation | Accepted |
+| [0003](0003-human-readable-ids.md) | Human-readable text ids | Accepted |
+| [0004](0004-waste-on-preparations.md) | Waste percentage on preparations too | Accepted |
+| [0005](0005-vat-conventions.md) | Purchase prices VAT-excluded, menu prices VAT-included | Accepted |
+| [0006](0006-food-cost-alert-threshold.md) | Default food cost alert threshold: 25% | Accepted |
+| [0007](0007-twelve-months-of-synthetic-sales.md) | Twelve months of reproducible synthetic sales | Accepted |
