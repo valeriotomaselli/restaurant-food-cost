@@ -59,14 +59,15 @@ pizzeria-food-cost/
 └── tests/
 ```
 
-## Modello dati (proposta: da discutere prima di implementare)
+## Modello dati (implementato in `sql/schema.sql`)
 
 - **ingredients**: `id, name, unit (g|ml|pz), supplier, pack_price, pack_size, waste_pct`
   → costo unitario = `pack_price / pack_size / (1 - waste_pct)`
 - **preparations**: semilavorati con resa, ad esempio impasto (panetti) e salsa.
   `id, name, yield_qty, yield_unit, waste_pct` (es. panetti avanzati a fine serata)
   → costo unitario = `costo ingredienti / yield_qty / (1 - waste_pct)`
-- **preparation_items**: `preparation_id, ingredient_id, qty`
+- **preparation_items**: `preparation_id, ingredient_id | sub_preparation_id, qty`
+  (una preparazione può contenerne altre, max 5 livelli, niente cicli: ADR 0012)
 - **recipes**: le pizze. `id, name, category, menu_price` (IVA inclusa)
 - **recipe_items**: `recipe_id, ingredient_id | preparation_id, qty`
 - **sales**: `date, recipe_id, qty_sold`
@@ -93,8 +94,8 @@ pizzeria-food-cost/
 - [x] **M2 – Dati di esempio**: `generate_sample.py` con 15 pizze e 27
       ingredienti realistici, e 12 mesi di vendite (dic 2025 – nov 2026) con
       stagionalità (weekend; giu-lug +25%; ago e dic −25%)
-- [ ] **M3 – SQL**: schema in DuckDB e vista del costo per ricetta
-      (*io verifico i costi di 2-3 pizze calcolati a mano*)
+- [x] **M3 – SQL**: schema in DuckDB e vista del costo per ricetta
+      (*io verifico i costi di 2-3 pizze calcolati a mano*); preparazioni annidate
 - [ ] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano
 - [ ] **M5 – Menu engineering**: classificazione e test
 - [ ] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
