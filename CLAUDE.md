@@ -72,7 +72,8 @@ pizzeria-food-cost/
 - **recipe_items**: `recipe_id, ingredient_id | preparation_id, qty`
 - **sales**: `date, recipe_id, qty_sold`
 - **settings**: una riga con `vat_rate, food_cost_threshold, food_cost_target,
-  price_rounding` (default 10%, 25%, 25%, 0,50 €: ADR 0013)
+  price_rounding, popularity_factor, period_start, period_end`
+  (default 10%, 25%, 25%, 0,50 €, 0,70, tutto il periodo: ADR 0013-0014)
 
 ## Regole di dominio (importanti, verificale nei test)
 
@@ -100,7 +101,8 @@ pizzeria-food-cost/
       (*io verifico i costi di 2-3 pizze calcolati a mano*); preparazioni annidate
 - [x] **M4 – Margini**: food cost %, CM e test con casi calcolati a mano;
       avviso sopra soglia e prezzo di menu suggerito
-- [ ] **M5 – Menu engineering**: classificazione e test
+- [x] **M5 – Menu engineering**: classificazione e test; periodo scelto, azione
+      consigliata per classe
 - [ ] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
       simulatore what-if sui prezzi degli ingredienti
 - [ ] **M7 – Pubblicazione**: README con screenshot e GIF, deploy su Streamlit
