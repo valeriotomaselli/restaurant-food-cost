@@ -158,3 +158,84 @@ SELECT
             )) * price_rounding
     END AS suggested_menu_price
 FROM m;
+
+
+-- Menu engineering (Kasavana & Smith, M5) over the period in `settings` (ADR 0014).
+--   popular     = share of pizzas sold >= (1 / pizzas on the menu) x popularity_factor
+--   profitable  = contribution margin >= sales-weighted average contribution margin
+--   Star = popular + profitable    Plowhorse = popular only
+--   Puzzle = profitable only       Dog = neither
+-- Every pizza on the menu counts, also with no sales in the period (share 0).
+-- If the period has no sales at all, shares and classes are NULL.
+CREATE VIEW menu_engineering AS
+WITH period_sales AS (
+    SELECT
+        r.id AS recipe_id,
+        COALESCE(SUM(s.qty_sold), 0) AS qty_sold
+    FROM recipes AS r
+    CROSS JOIN settings AS st
+    LEFT JOIN sales AS s
+        ON s.recipe_id = r.id
+        AND (st.period_start IS NULL OR s.date >= st.period_start)
+        AND (st.period_end IS NULL OR s.date <= st.period_end)
+    GROUP BY r.id
+),
+items AS (
+    SELECT
+        m.recipe_id,
+        m.name,
+        p.qty_sold,
+        m.contribution_margin,
+        p.qty_sold * m.contribution_margin AS total_contribution
+    FROM recipe_margins AS m
+    JOIN period_sales AS p USING (recipe_id)
+),
+totals AS (
+    SELECT
+        SUM(qty_sold) AS total_sold,
+        COUNT(*) AS menu_items,
+        -- weighted average: each margin counts as many times as the pizza was sold
+        SUM(total_contribution) / NULLIF(SUM(qty_sold), 0) AS weighted_avg_cm
+    FROM items
+),
+classified AS (
+    SELECT
+        i.*,
+        i.qty_sold / NULLIF(t.total_sold, 0) AS popularity_share,
+        st.popularity_factor / t.menu_items AS popularity_threshold,
+        t.weighted_avg_cm
+    FROM items AS i
+    CROSS JOIN totals AS t
+    CROSS JOIN settings AS st
+),
+flags AS (
+    SELECT
+        *,
+        popularity_share >= popularity_threshold AS is_popular,
+        contribution_margin >= weighted_avg_cm AS is_profitable
+    FROM classified
+)
+SELECT
+    recipe_id,
+    name,
+    qty_sold,
+    popularity_share,
+    popularity_threshold,
+    contribution_margin,
+    weighted_avg_cm,
+    total_contribution,
+    is_popular,
+    is_profitable,
+    CASE
+        WHEN is_popular AND is_profitable THEN 'Star'
+        WHEN is_popular THEN 'Plowhorse'
+        WHEN is_profitable THEN 'Puzzle'
+        WHEN NOT is_popular AND NOT is_profitable THEN 'Dog'
+    END AS menu_class,
+    CASE
+        WHEN is_popular AND is_profitable THEN 'Keep recipe and price; feature it on the menu'
+        WHEN is_popular THEN 'Raise the price slightly or reduce the portion cost'
+        WHEN is_profitable THEN 'Promote it: better menu position, staff suggestion, new name'
+        WHEN NOT is_popular AND NOT is_profitable THEN 'Rework the recipe or remove it from the menu'
+    END AS recommended_action
+FROM flags;
