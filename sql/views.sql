@@ -161,11 +161,12 @@ FROM m;
 
 
 -- Menu engineering (Kasavana & Smith, M5) over the period in `settings` (ADR 0014).
---   popular     = share of pizzas sold >= (1 / pizzas on the menu) x popularity_factor
+--   popular     = share of pizzas sold >= (1 / pizzas sold in the period) x popularity_factor
 --   profitable  = contribution margin >= sales-weighted average contribution margin
 --   Star = popular + profitable    Plowhorse = popular only
 --   Puzzle = profitable only       Dog = neither
--- Every pizza on the menu counts, also with no sales in the period (share 0).
+-- Only pizzas with at least one sale in the period are counted and classified (ADR 0014):
+-- a pizza with no sales stays in the view, with no class and a "too early" action.
 -- If the period has no sales at all, shares and classes are NULL.
 CREATE VIEW menu_engineering AS
 WITH period_sales AS (
@@ -193,7 +194,7 @@ items AS (
 totals AS (
     SELECT
         SUM(qty_sold) AS total_sold,
-        COUNT(*) AS menu_items,
+        COUNT(*) FILTER (WHERE qty_sold > 0) AS items_sold,
         -- weighted average: each margin counts as many times as the pizza was sold
         SUM(total_contribution) / NULLIF(SUM(qty_sold), 0) AS weighted_avg_cm
     FROM items
@@ -202,7 +203,7 @@ classified AS (
     SELECT
         i.*,
         i.qty_sold / NULLIF(t.total_sold, 0) AS popularity_share,
-        st.popularity_factor / t.menu_items AS popularity_threshold,
+        st.popularity_factor / NULLIF(t.items_sold, 0) AS popularity_threshold,
         t.weighted_avg_cm
     FROM items AS i
     CROSS JOIN totals AS t
@@ -211,8 +212,11 @@ classified AS (
 flags AS (
     SELECT
         *,
-        popularity_share >= popularity_threshold AS is_popular,
-        contribution_margin >= weighted_avg_cm AS is_profitable
+        -- NULL (not classified) for pizzas with no sales in the period
+        CASE WHEN qty_sold > 0 THEN popularity_share >= popularity_threshold END
+            AS is_popular,
+        CASE WHEN qty_sold > 0 THEN contribution_margin >= weighted_avg_cm END
+            AS is_profitable
     FROM classified
 )
 SELECT
@@ -233,6 +237,7 @@ SELECT
         WHEN NOT is_popular AND NOT is_profitable THEN 'Dog'
     END AS menu_class,
     CASE
+        WHEN qty_sold = 0 THEN 'No sales in the period: too early to classify'
         WHEN is_popular AND is_profitable THEN 'Keep recipe and price; feature it on the menu'
         WHEN is_popular THEN 'Raise the price slightly or reduce the portion cost'
         WHEN is_profitable THEN 'Promote it: better menu position, staff suggestion, new name'

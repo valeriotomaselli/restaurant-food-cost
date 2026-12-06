@@ -109,7 +109,7 @@ def test_higher_popularity_factor_makes_funghi_a_dog(con):
 # --- A new pizza with no sales -----------------------------------------------------------
 
 
-def test_new_pizza_without_sales_counts_in_the_menu(tmp_path):
+def test_new_pizza_without_sales_is_not_classified(tmp_path):
     tables = build_catalog()
     tables["recipes"] = add_rows(
         tables["recipes"],
@@ -121,12 +121,14 @@ def test_new_pizza_without_sales_counts_in_the_menu(tmp_path):
     sales = pd.read_csv(SAMPLE_DIR / "sales.csv")
     con = connect(write_dataset(tmp_path, tables, sales))
 
-    row = con.execute(
-        "SELECT qty_sold, popularity_share, popularity_threshold, menu_class "
+    new = con.execute(
+        "SELECT qty_sold, menu_class, recommended_action "
         "FROM menu_engineering WHERE recipe_id = 'nuova'"
     ).fetchall()[0]
-    qty_sold, share, threshold, menu_class = row
-    assert qty_sold == 0
-    assert share == 0
-    assert threshold == pytest.approx(0.70 / 16)  # 16 pizzas on the menu now
-    assert menu_class == "Puzzle"  # very high margin, no sales yet
+    assert new == (0, None, "No sales in the period: too early to classify")
+
+    # It does not lower the threshold: still 15 pizzas sold, (1 / 15) x 0.70
+    threshold = con.execute("SELECT DISTINCT popularity_threshold FROM menu_engineering").fetchall()
+    assert threshold == [(pytest.approx(0.70 / 15),)]
+    # ...so the other classes do not change
+    assert classes(con)["funghi"] == "Plowhorse"

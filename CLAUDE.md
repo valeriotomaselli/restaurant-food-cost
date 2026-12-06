@@ -84,7 +84,8 @@ pizzeria-food-cost/
 - I prezzi d'acquisto (`pack_price`) sono **IVA esclusa** (l'IVA sugli acquisti si detrae).
 - Margine di contribuzione (CM) = prezzo netto − costo ingredienti.
 - Menu engineering (Kasavana & Smith):
-  - popolarità alta se la quota sulle vendite totali ≥ `(1 / numero_pizze) × 0.70`
+  - popolarità alta se la quota sulle vendite totali ≥ `(1 / numero_pizze) × 0.70`,
+    dove `numero_pizze` = pizze con almeno una vendita nel periodo (le altre: non classificate)
   - redditività alta se CM ≥ CM medio ponderato sulle vendite
   - Star = popolare e redditizia · Plowhorse = popolare, poco redditizia ·
     Puzzle = poco popolare, redditizia · Dog = né l'una né l'altra
