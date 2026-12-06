@@ -187,6 +187,16 @@ def eur(value: float | None, lang: str, decimals: int = 2) -> str:
     )
 
 
+def signed_eur(value: float, lang: str, decimals: int = 2) -> str:
+    """A change in euros that always STARTS with its sign: "-€1,490", "+1.490 €".
+
+    st.metric reads the direction (arrow and colour) of a text delta from its first
+    character, so "€-1,490" would be shown as an increase.
+    """
+    sign = "-" if value < 0 else "+"
+    return sign + eur(abs(value), lang, decimals)
+
+
 def pct(fraction: float | None, lang: str, decimals: int = 1) -> str:
     if fraction is None:
         return "—"
