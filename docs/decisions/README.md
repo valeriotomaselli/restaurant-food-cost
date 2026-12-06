@@ -15,3 +15,6 @@ if a decision changes, a new ADR supersedes the old one.
 | [0007](0007-twelve-months-of-synthetic-sales.md) | Twelve months of reproducible synthetic sales | Accepted |
 | [0008](0008-protected-main-branch.md) | Protected `main`: changes only via PR with green CI | Accepted |
 | [0009](0009-pin-actions-by-sha-with-dependabot.md) | Pin third-party actions by commit SHA, updated by Dependabot | Accepted |
+| [0010](0010-cost-logic-in-sql-views.md) | Cost logic in SQL views; Python only wires it together | Accepted |
+| [0011](0011-in-memory-database-rebuilt-from-csv.md) | In-memory DuckDB rebuilt from the CSV files at every start | Accepted |
+| [0012](0012-nested-preparations.md) | Preparations can contain other preparations | Accepted |
