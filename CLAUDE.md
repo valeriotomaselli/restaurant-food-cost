@@ -109,8 +109,9 @@ pizzeria-food-cost/
 - [x] **M6 – Dashboard**: KPI, tabella pizze, grafico a matrice popolarità/margine,
       simulatore what-if sui prezzi degli ingredienti e del menu; IT/EN; un database
       per visitatore, bloccato dopo il caricamento (ADR 0016)
-- [ ] **M7 – Pubblicazione**: README con screenshot e GIF, deploy su Streamlit
-      Community Cloud, post su LinkedIn con il caso studio
+- [x] **M7 – Pubblicazione**: README con screenshot e GIF, deploy su Streamlit
+      Community Cloud (https://restaurant-food-cost.streamlit.app/), post su LinkedIn
+      e thread su X con il caso studio (2026-12-07)
 - [ ] **M8 (extra)**: import da Excel/CSV dell'utente, così un locale vero può usarlo
 
 ## Note per Claude
